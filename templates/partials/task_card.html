@@ -1,0 +1,45 @@
+<div class="task-card priority-{{ task.priority }}">
+    <div class="card-top">
+        <span class="priority-badge badge-{{ task.priority }}">{{ task.priority }}</span>
+        <div class="card-actions">
+            <button class="icon-btn" onclick="openEdit(
+                '{{ task.id }}',
+                '{{ task.title }}',
+                `{{ task.description or '' }}`,
+                '{{ task.priority }}',
+                '{{ task.status }}',
+                '{{ task.deadline.strftime("%Y-%m-%dT%H:%M") if task.deadline else "" }}'
+            )">✏️</button>
+            <form method="POST" action="/tasks/{{ task.id }}/delete" style="display:inline" onsubmit="return confirm('Delete this task?')">
+                <button type="submit" class="icon-btn">🗑️</button>
+            </form>
+        </div>
+    </div>
+
+    <h4 class="card-title">{{ task.title }}</h4>
+
+    {% if task.description %}
+    <p class="card-desc">{{ task.description }}</p>
+    {% endif %}
+
+    {% if task.deadline %}
+    <div class="card-deadline {% if task.deadline < now %}overdue{% endif %}">
+        📅 {{ task.deadline.strftime("%d %b %Y") }}
+    </div>
+    {% endif %}
+
+    <div class="card-footer">
+        <form method="POST" action="/tasks/{{ task.id }}/status">
+            {% if task.status == 'todo' %}
+            <input type="hidden" name="status" value="in_progress">
+            <button type="submit" class="move-btn">→ Start</button>
+            {% elif task.status == 'in_progress' %}
+            <input type="hidden" name="status" value="done">
+            <button type="submit" class="move-btn">✓ Done</button>
+            {% else %}
+            <input type="hidden" name="status" value="todo">
+            <button type="submit" class="move-btn">↩ Reopen</button>
+            {% endif %}
+        </form>
+    </div>
+</div>

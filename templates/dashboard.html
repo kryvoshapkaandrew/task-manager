@@ -1,0 +1,167 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — Task Manager{% endblock %}
+{% block content %}
+
+<div class="app">
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+        <div class="sidebar-logo">TM</div>
+        <nav class="sidebar-nav">
+            <a href="/tasks" class="nav-item active">Board</a>
+        </nav>
+        <div class="sidebar-user">
+            <span class="user-name">{{ user.username }}</span>
+            <a href="/auth/logout" class="logout-btn">Logout</a>
+        </div>
+    </aside>
+
+    <!-- MAIN -->
+    <main class="main">
+        <header class="topbar">
+            <h2 class="page-title">My Tasks</h2>
+            <div class="topbar-actions">
+                <!-- Priority Filter -->
+                <form method="GET" action="/tasks" class="filter-form">
+                    <select name="priority" onchange="this.form.submit()" class="filter-select">
+                        <option value="">All priorities</option>
+                        <option value="high" {% if selected_priority == 'high' %}selected{% endif %}>🔴 High</option>
+                        <option value="medium" {% if selected_priority == 'medium' %}selected{% endif %}>🟡 Medium</option>
+                        <option value="low" {% if selected_priority == 'low' %}selected{% endif %}>🟢 Low</option>
+                    </select>
+                </form>
+                <button class="btn-add" onclick="openModal('createModal')">+ New Task</button>
+            </div>
+        </header>
+
+        <!-- KANBAN -->
+        <div class="kanban">
+            <!-- TODO -->
+            <div class="kanban-col">
+                <div class="col-header">
+                    <span class="col-dot dot-todo"></span>
+                    <span class="col-title">To Do</span>
+                    <span class="col-count">{{ todo|length }}</span>
+                </div>
+                <div class="col-cards">
+                    {% for task in todo %}
+                    {% include "partials/task_card.html" %}
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- IN PROGRESS -->
+            <div class="kanban-col">
+                <div class="col-header">
+                    <span class="col-dot dot-progress"></span>
+                    <span class="col-title">In Progress</span>
+                    <span class="col-count">{{ in_progress|length }}</span>
+                </div>
+                <div class="col-cards">
+                    {% for task in in_progress %}
+                    {% include "partials/task_card.html" %}
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- DONE -->
+            <div class="kanban-col">
+                <div class="col-header">
+                    <span class="col-dot dot-done"></span>
+                    <span class="col-title">Done</span>
+                    <span class="col-count">{{ done|length }}</span>
+                </div>
+                <div class="col-cards">
+                    {% for task in done %}
+                    {% include "partials/task_card.html" %}
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+
+<!-- CREATE MODAL -->
+<div class="modal-overlay" id="createModal">
+    <div class="modal">
+        <div class="modal-header">
+            <h3>New Task</h3>
+            <button class="modal-close" onclick="closeModal('createModal')">✕</button>
+        </div>
+        <form method="POST" action="/tasks/create" class="modal-form">
+            <div class="field">
+                <label>Title *</label>
+                <input type="text" name="title" placeholder="Task title" required>
+            </div>
+            <div class="field">
+                <label>Description</label>
+                <textarea name="description" placeholder="Details..." rows="3"></textarea>
+            </div>
+            <div class="field-row">
+                <div class="field">
+                    <label>Priority</label>
+                    <select name="priority">
+                        <option value="low">🟢 Low</option>
+                        <option value="medium" selected>🟡 Medium</option>
+                        <option value="high">🔴 High</option>
+                    </select>
+                </div>
+                <div class="field">
+                    <label>Deadline</label>
+                    <input type="datetime-local" name="deadline">
+                </div>
+            </div>
+            <div class="modal-actions">
+                <button type="button" class="btn-secondary" onclick="closeModal('createModal')">Cancel</button>
+                <button type="submit" class="btn-primary">Create Task</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- EDIT MODAL -->
+<div class="modal-overlay" id="editModal">
+    <div class="modal">
+        <div class="modal-header">
+            <h3>Edit Task</h3>
+            <button class="modal-close" onclick="closeModal('editModal')">✕</button>
+        </div>
+        <form method="POST" id="editForm" class="modal-form">
+            <div class="field">
+                <label>Title *</label>
+                <input type="text" name="title" id="editTitle" required>
+            </div>
+            <div class="field">
+                <label>Description</label>
+                <textarea name="description" id="editDescription" rows="3"></textarea>
+            </div>
+            <div class="field-row">
+                <div class="field">
+                    <label>Priority</label>
+                    <select name="priority" id="editPriority">
+                        <option value="low">🟢 Low</option>
+                        <option value="medium">🟡 Medium</option>
+                        <option value="high">🔴 High</option>
+                    </select>
+                </div>
+                <div class="field">
+                    <label>Status</label>
+                    <select name="status" id="editStatus">
+                        <option value="todo">To Do</option>
+                        <option value="in_progress">In Progress</option>
+                        <option value="done">Done</option>
+                    </select>
+                </div>
+            </div>
+            <div class="field">
+                <label>Deadline</label>
+                <input type="datetime-local" name="deadline" id="editDeadline">
+            </div>
+            <div class="modal-actions">
+                <button type="button" class="btn-secondary" onclick="closeModal('editModal')">Cancel</button>
+                <button type="submit" class="btn-primary">Save Changes</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+{% endblock %}
